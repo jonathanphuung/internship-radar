@@ -1,0 +1,61 @@
+name: Daily Internship Radar
+
+on:
+  schedule:
+    - cron: "7 9 * * *"
+      timezone: "America/Los_Angeles"
+  workflow_dispatch:
+    inputs:
+      send_current:
+        description: "Send all current matches instead of only new ones"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: internship-radar
+  cancel-in-progress: false
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Validate project
+        run: node --test
+
+      - name: Find and notify
+        shell: bash
+        run: |
+          EXTRA_ARGS=""
+          if [[ "${{ inputs.send_current }}" == "true" ]]; then
+            EXTRA_ARGS="--send-current"
+          fi
+          node src/notify.js --state=.github/internship-seen.json $EXTRA_ARGS
+
+      - name: Save seen-job state
+        shell: bash
+        run: |
+          if git diff --quiet -- .github/internship-seen.json; then
+            echo "No state change to save."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/internship-seen.json
+          git commit -m "chore: update internship notification state"
+          git push

@@ -1,0 +1,15 @@
+{
+  "name": "internship-radar",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Find and rank software engineering internships from public ATS job boards.",
+  "type": "module",
+  "scripts": {
+    "start": "node src/cli.js",
+    "notify": "node src/notify.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "keywords": ["software engineer", "software developer", "engineering", "engineer", "backend", "frontend", "full stack", "full-stack", "platform", "ai builder"],
+  "internshipWords": ["intern", "internship", "co-op"],
+  "preferredLocations": ["san francisco", "bay area", "south san francisco", "san mateo", "redwood city", "palo alto", "mountain view", "sunnyvale", "santa clara", "san jose", "cupertino", "oakland"],
+  "preferredWorkplaceTerms": ["in-office", "in office", "hybrid", "onsite", "on-site"],
+  "skills": ["java", "spring boot", "python", "javascript", "typescript", "react", "next.js", "node.js", "html", "css", "tailwind", "postgresql", "sql", "rabbitmq", "redis", "docker", "supabase", "vercel", "git", "github actions", "rest api", "nlp", "shopify"],
+  "excludeWords": ["senior", "staff", "principal", "manager", "director"],
+  "boards": [
+    { "type": "greenhouse", "company": "Cloudflare", "token": "cloudflare" },
+    { "type": "greenhouse", "company": "Figma", "token": "figma" },
+    { "type": "greenhouse", "company": "Datadog", "token": "datadog" },
+    { "type": "greenhouse", "company": "Discord", "token": "discord" },
+    { "type": "greenhouse", "company": "Roblox", "token": "roblox" },
+    { "type": "greenhouse", "company": "Mercury", "token": "mercury" },
+    { "type": "greenhouse", "company": "Brex", "token": "brex" },
+    { "type": "greenhouse", "company": "Airtable", "token": "airtable" },
+    { "type": "greenhouse", "company": "Anthropic", "token": "anthropic" },
+    { "type": "greenhouse", "company": "Scale AI", "token": "scaleai" }
+  ]
+}
