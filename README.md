@@ -98,6 +98,8 @@ The included GitHub Actions workflow runs every day at **9:07 AM America/Los_Ang
 
 The workflow commits only `.github/internship-seen.json` so temporary GitHub runners remember which jobs were already sent. Never put the webhook URL in `config.json` or a workflow file.
 
+To mention one Discord user in alerts, add their numeric user ID as an Actions secret named `DISCORD_USER_ID`. Mentions are restricted to that exact user; role and `@everyone` mentions are not allowed.
+
 ### Send a test message anytime
 
 Open **Actions → Test Discord Notification → Run workflow → Run workflow**. This sends one green test message immediately and does not scan jobs or change notification history.

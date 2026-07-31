@@ -17,6 +17,7 @@ if (!fs.existsSync(configPath)) {
 
 const config = JSON.parse(fs.readFileSync(configPath, "utf8"));
 const webhookUrl = process.env.DISCORD_WEBHOOK_URL;
+const discordUserId = process.env.DISCORD_USER_ID;
 if (!dryRun && !webhookUrl) {
   console.error("Missing DISCORD_WEBHOOK_URL. Use --dry-run to test without Discord.");
   process.exit(1);
@@ -45,6 +46,10 @@ const newJobs = sendCurrent ? matches : matches.filter((job) => !seen.has(job.id
 async function sendDiscord(job) {
   const payload = {
     username: "Internship Radar",
+    ...(discordUserId ? {
+      content: `<@${discordUserId}>`,
+      allowed_mentions: { users: [discordUserId] }
+    } : {}),
     embeds: [{
       title: `${job.company} — ${job.title}`.slice(0, 256),
       url: job.url,

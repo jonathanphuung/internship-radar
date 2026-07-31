@@ -1,4 +1,5 @@
 const webhookUrl = process.env.DISCORD_WEBHOOK_URL;
+const discordUserId = process.env.DISCORD_USER_ID;
 
 if (!webhookUrl) {
   console.error("Missing DISCORD_WEBHOOK_URL.");
@@ -7,6 +8,10 @@ if (!webhookUrl) {
 
 const payload = {
   username: "Internship Radar",
+  ...(discordUserId ? {
+    content: `<@${discordUserId}>`,
+    allowed_mentions: { users: [discordUserId] }
+  } : {}),
   embeds: [{
     title: "Internship Radar test successful",
     description: "Your Discord webhook and GitHub Actions connection are working.",
