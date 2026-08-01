@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { isRelevant, mergeTracker, scoreJob } from "../src/radar.js";
+import { fetchBoard, isRelevant, mergeTracker, scoreJob } from "../src/radar.js";
 
 const config = {
   keywords: ["software engineer", "backend"],
@@ -27,6 +27,37 @@ test("rejects senior roles", () => {
 test("does not mistake internal for intern", () => {
   const job = { title: "Internal Communications Specialist", location: "San Francisco", description: "Engineering organization" };
   assert.equal(isRelevant(job, config), false);
+});
+
+test("maps listed Ashby jobs", async () => {
+  const fetchImpl = async (url) => {
+    assert.equal(url, "https://api.ashbyhq.com/posting-api/job-board/acme");
+    return {
+      ok: true,
+      json: async () => ({ jobs: [
+        {
+          id: "job-1",
+          title: "Software Engineer Intern",
+          location: "New York",
+          secondaryLocations: [{ location: "Remote" }],
+          descriptionPlain: "Build with JavaScript",
+          jobUrl: "https://jobs.ashbyhq.com/acme/job-1",
+          isListed: true
+        },
+        { id: "job-2", title: "Hidden role", isListed: false }
+      ] })
+    };
+  };
+  const jobs = await fetchBoard({ type: "ashby", company: "Acme", board: "acme" }, fetchImpl);
+  assert.deepEqual(jobs, [{
+    id: "ashby:acme:job-1",
+    company: "Acme",
+    title: "Software Engineer Intern",
+    location: "New York, Remote",
+    description: "Build with JavaScript",
+    source: "Ashby",
+    url: "https://jobs.ashbyhq.com/acme/job-1"
+  }]);
 });
 
 test("preserves manually edited tracker fields", () => {

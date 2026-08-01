@@ -2,6 +2,17 @@ name: Test Discord Notification
 
 on:
   workflow_dispatch:
+    inputs:
+      no_results:
+        description: "Send a no-results test message"
+        required: false
+        default: false
+        type: boolean
+      digest:
+        description: "Send a two-job digest test message"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -24,4 +35,12 @@ jobs:
           node-version: 24
 
       - name: Send test message
-        run: node src/discord-check.js
+        shell: bash
+        run: |
+          if [[ "${{ inputs.digest }}" == "true" ]]; then
+            node src/discord-check.js --digest
+          elif [[ "${{ inputs.no_results }}" == "true" ]]; then
+            node src/discord-check.js --no-results
+          else
+            node src/discord-check.js
+          fi
