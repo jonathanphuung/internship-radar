@@ -71,6 +71,8 @@ On later runs, omit `--dry-run` to send one Discord embed for every newly discov
 node src/notify.js
 ```
 
+When a scan finds no new matches, it sends a status message confirming that the scan completed and no new internship results were found.
+
 To send all current matches once—for example, to verify a newly configured webhook—run:
 
 ```powershell
@@ -103,3 +105,5 @@ To mention one Discord user in alerts, add their numeric user ID as an Actions s
 ### Send a test message anytime
 
 Open **Actions → Test Discord Notification → Run workflow → Run workflow**. This sends one green test message immediately and does not scan jobs or change notification history.
+
+Enable **Send a no-results test message** when running the workflow to verify the empty-results notification.

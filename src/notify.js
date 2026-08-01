@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { createJobPayload, createNoResultsPayload, postDiscord } from "./discord.js";
 import { fetchBoard, isRelevant, scoreJob } from "./radar.js";
 
 const args = process.argv.slice(2);
@@ -44,37 +45,20 @@ const seen = new Set(hasState ? JSON.parse(fs.readFileSync(statePath, "utf8")) :
 const newJobs = sendCurrent ? matches : matches.filter((job) => !seen.has(job.id));
 
 async function sendDiscord(job) {
-  const payload = {
-    username: "Internship Radar",
-    ...(discordUserId ? {
-      content: `<@${discordUserId}>`,
-      allowed_mentions: { users: [discordUserId] }
-    } : {}),
-    embeds: [{
-      title: `${job.company} — ${job.title}`.slice(0, 256),
-      url: job.url,
-      color: 0x5865F2,
-      fields: [
-        { name: "Location", value: job.location || "Not listed", inline: true },
-        { name: "Match score", value: String(job.score), inline: true },
-        { name: "Matched skills", value: job.matchedSkills.join(", ") || "None listed" }
-      ],
-      footer: { text: "Review the listing before applying." },
-      timestamp: new Date().toISOString()
-    }]
-  };
-  const response = await fetch(webhookUrl, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload)
-  });
-  if (!response.ok) throw new Error(`Discord returned ${response.status} ${response.statusText}`);
+  await postDiscord(webhookUrl, createJobPayload(job, discordUserId));
 }
 
 if (!hasState) {
   console.log(`Baseline created with ${matches.length} current match(es); no notifications sent.`);
 } else if (newJobs.length === 0) {
-  console.log("No new matching internships.");
+  if (dryRun) {
+    console.log(matches.length === 0 ? "No internship results found." : "No new internship results found.");
+  } else {
+    await postDiscord(webhookUrl, createNoResultsPayload(matches.length, discordUserId));
+    console.log(matches.length === 0
+      ? "Notified Discord that no internship results were found."
+      : "Notified Discord that no new internship results were found.");
+  }
 } else if (dryRun) {
   console.log(`Dry run: would notify about ${newJobs.length} new job(s):`);
   for (const job of newJobs) console.log(`- ${job.company} — ${job.title}: ${job.url}`);
