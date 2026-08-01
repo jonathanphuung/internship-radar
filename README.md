@@ -1,6 +1,6 @@
 # Internship Radar
 
-A dependency-free Node.js tool that collects public job postings from company Greenhouse and Lever boards, finds software-engineering internships, ranks them for you, and keeps a CSV application tracker.
+A dependency-free Node.js tool that collects public job postings from company Greenhouse, Lever, and Ashby boards, finds software-engineering internships, ranks them for you, and keeps a CSV application tracker.
 
 It intentionally does **not** log into LinkedIn, scrape personal data, or auto-submit applications. Those approaches are brittle and can create account and consent problems. Use LinkedIn alerts to discover companies, then add each company's public careers-board identifier here.
 
@@ -34,6 +34,7 @@ Run tests with `node --test`.
 - Greenhouse career URLs often look like `https://boards.greenhouse.io/COMPANY`; use `COMPANY` as `token`.
 - Lever career URLs often look like `https://jobs.lever.co/COMPANY`; use `COMPANY` as `site`.
 - For an EU Lever board, add `"eu": true`.
+- Ashby career URLs often look like `https://jobs.ashbyhq.com/COMPANY`; use `COMPANY` as `board`.
 
 Add as many board objects as you want. Invalid or unavailable boards are reported and skipped without stopping the rest of the search.
 
@@ -65,13 +66,13 @@ Create the initial baseline without sending messages:
 node src/notify.js --dry-run
 ```
 
-On later runs, omit `--dry-run` to send one Discord embed for every newly discovered match:
+On later runs, omit `--dry-run` to send newly discovered matches in ranked batches of up to 10 embeds per Discord message:
 
 ```powershell
 node src/notify.js
 ```
 
-When a scan finds no new matches, it sends a status message confirming that the scan completed and no new internship results were found.
+Each batch mentions the configured Discord user once. When a scan finds no new matches, it sends a status message confirming that the scan completed and no new internship results were found.
 
 To send all current matches once—for example, to verify a newly configured webhook—run:
 
@@ -107,3 +108,4 @@ To mention one Discord user in alerts, add their numeric user ID as an Actions s
 Open **Actions → Test Discord Notification → Run workflow → Run workflow**. This sends one green test message immediately and does not scan jobs or change notification history.
 
 Enable **Send a no-results test message** when running the workflow to verify the empty-results notification.
+Enable **Send a two-job digest test message** to preview batched job alerts without changing notification history.

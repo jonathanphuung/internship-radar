@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { createJobPayload, createNoResultsPayload, postDiscord } from "./discord.js";
+import { createJobBatches, createJobDigestPayload, createNoResultsPayload, postDiscord } from "./discord.js";
 import { fetchBoard, isRelevant, scoreJob } from "./radar.js";
 
 const args = process.argv.slice(2);
@@ -43,10 +43,7 @@ const matches = jobs.filter((job) => isRelevant(job, config)).map((job) => ({
 const hasState = fs.existsSync(statePath);
 const seen = new Set(hasState ? JSON.parse(fs.readFileSync(statePath, "utf8")) : []);
 const newJobs = sendCurrent ? matches : matches.filter((job) => !seen.has(job.id));
-
-async function sendDiscord(job) {
-  await postDiscord(webhookUrl, createJobPayload(job, discordUserId));
-}
+const jobBatches = createJobBatches(newJobs);
 
 if (!hasState) {
   console.log(`Baseline created with ${matches.length} current match(es); no notifications sent.`);
@@ -60,21 +57,29 @@ if (!hasState) {
       : "Notified Discord that no new internship results were found.");
   }
 } else if (dryRun) {
-  console.log(`Dry run: would notify about ${newJobs.length} new job(s):`);
+  console.log(`Dry run: would notify about ${newJobs.length} new job(s) in ${jobBatches.length} Discord message(s):`);
   for (const job of newJobs) console.log(`- ${job.company} — ${job.title}: ${job.url}`);
 } else {
   let sent = 0;
-  for (const job of newJobs) {
+  let sentBatches = 0;
+  for (const [batchIndex, batch] of jobBatches.entries()) {
     try {
-      await sendDiscord(job);
-      seen.add(job.id);
-      sent++;
-      console.log(`Notified: ${job.company} — ${job.title}`);
+      const payload = createJobDigestPayload(batch, {
+        discordUserId,
+        totalJobs: newJobs.length,
+        batchNumber: batchIndex + 1,
+        batchCount: jobBatches.length
+      });
+      await postDiscord(webhookUrl, payload);
+      for (const job of batch) seen.add(job.id);
+      sent += batch.length;
+      sentBatches++;
+      console.log(`Notified about batch ${batchIndex + 1} of ${jobBatches.length} (${batch.length} job(s)).`);
     } catch (error) {
-      console.error(`Notification failed for ${job.title}: ${error.message}`);
+      console.error(`Notification failed for batch ${batchIndex + 1}: ${error.message}`);
     }
   }
-  console.log(`Sent ${sent} Discord notification(s).`);
+  console.log(`Sent ${sent} job notification(s) in ${sentBatches} Discord message(s).`);
 }
 
 // All current matches become the baseline on first run. Later, only successfully

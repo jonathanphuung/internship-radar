@@ -87,6 +87,23 @@ export async function fetchBoard(board, fetchImpl = fetch) {
     }));
   }
 
+  if (board.type === "ashby") {
+    const url = `https://api.ashbyhq.com/posting-api/job-board/${encodeURIComponent(board.board)}`;
+    const data = await requestJson(url, fetchImpl);
+    return (data.jobs || []).filter((job) => job.isListed !== false).map((job) => ({
+      id: `ashby:${board.board}:${job.id}`,
+      company: board.company,
+      title: cleanText(job.title),
+      location: cleanText([
+        job.location,
+        ...(job.secondaryLocations || []).map((secondary) => secondary.location)
+      ].filter(Boolean).join(", ")),
+      description: cleanText(job.descriptionPlain || job.descriptionHtml),
+      source: "Ashby",
+      url: job.jobUrl || job.applyUrl
+    }));
+  }
+
   throw new Error(`Unsupported board type: ${board.type}`);
 }
 

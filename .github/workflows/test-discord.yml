@@ -8,6 +8,11 @@ on:
         required: false
         default: false
         type: boolean
+      digest:
+        description: "Send a two-job digest test message"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -32,7 +37,9 @@ jobs:
       - name: Send test message
         shell: bash
         run: |
-          if [[ "${{ inputs.no_results }}" == "true" ]]; then
+          if [[ "${{ inputs.digest }}" == "true" ]]; then
+            node src/discord-check.js --digest
+          elif [[ "${{ inputs.no_results }}" == "true" ]]; then
             node src/discord-check.js --no-results
           else
             node src/discord-check.js

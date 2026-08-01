@@ -5,11 +5,29 @@ function mentionFields(discordUserId) {
   } : {};
 }
 
-export function createJobPayload(job, discordUserId) {
+export const JOBS_PER_DISCORD_MESSAGE = 10;
+
+export function createJobBatches(jobs, size = JOBS_PER_DISCORD_MESSAGE) {
+  const batches = [];
+  for (let index = 0; index < jobs.length; index += size) {
+    batches.push(jobs.slice(index, index + size));
+  }
+  return batches;
+}
+
+export function createJobDigestPayload(jobs, options = {}) {
+  if (jobs.length === 0 || jobs.length > JOBS_PER_DISCORD_MESSAGE) {
+    throw new Error(`A Discord digest must contain 1-${JOBS_PER_DISCORD_MESSAGE} jobs.`);
+  }
+  const { discordUserId, totalJobs = jobs.length, batchNumber = 1, batchCount = 1 } = options;
+  const batchLabel = batchCount > 1 ? ` — batch ${batchNumber} of ${batchCount}` : "";
+  const summary = `**${totalJobs} new internship result(s) found${batchLabel}.**`;
+  const mention = mentionFields(discordUserId);
   return {
     username: "Internship Radar",
-    ...mentionFields(discordUserId),
-    embeds: [{
+    ...mention,
+    content: mention.content ? `${mention.content}\n${summary}` : summary,
+    embeds: jobs.map((job) => ({
       title: `${job.company} — ${job.title}`.slice(0, 256),
       url: job.url,
       color: 0x5865F2,
@@ -20,7 +38,7 @@ export function createJobPayload(job, discordUserId) {
       ],
       footer: { text: "Review the listing before applying." },
       timestamp: new Date().toISOString()
-    }]
+    }))
   };
 }
 
