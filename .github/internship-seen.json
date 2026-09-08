@@ -77,5 +77,8 @@
   "greenhouse:waymo:8174504",
   "greenhouse:scaleai:4730845005",
   "greenhouse:dropbox:8106224",
-  "greenhouse:stripe:8130883"
+  "greenhouse:stripe:8130883",
+  "greenhouse:datadog:8114161",
+  "greenhouse:datadog:8114186",
+  "greenhouse:datadog:8052118"
 ]
